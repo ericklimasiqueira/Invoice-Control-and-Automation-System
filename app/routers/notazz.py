@@ -23,24 +23,17 @@ def format_datatime(dt):
 
 
 def normalize_notazz_response(data):
-    """
-    Normaliza a resposta da Notazz:
-    - Se vier {"1": {...}, "2": {...}} → transforma em lista de notas.
-    - Se vier {"data": [...]} → usa o campo data.
-    """
+    """Normaliza a resposta da Notazz para uma lista uniforme."""
     if isinstance(data, dict):
         if "data" in data and isinstance(data["data"], list):
             return data["data"]
-        # caso tenha chaves numéricas ("1", "2", "3"...)
         numeric_keys = [v for k, v in data.items() if k.isdigit()]
         if numeric_keys:
             return numeric_keys
-        # se for uma única nota
         return [data]
     elif isinstance(data, list):
         return data
-    else:
-        return []
+    return []
 
 
 def insert_invoice_to_db(notas, invoices_type):
@@ -49,13 +42,12 @@ def insert_invoice_to_db(notas, invoices_type):
     errors = []
 
     if isinstance(notas, dict):
-        notas = [notas]  # garante lista
+        notas = [notas]
 
     print(f"[INFO] Iniciando inserção de {len(notas)} notas ({invoices_type})...")
 
     for nota in notas:
         try:
-            # Detecta campos equivalentes entre NF-e e NFS-e
             external_id = nota.get("external_id") or nota.get("venda") or nota.get("id")
             invoice_number = nota.get("numero") or nota.get("codigoVerificacao") or nota.get("chave")
             customer_name = nota.get("clienteNome") or nota.get("RazaoSocial") or "Desconhecido"
@@ -64,23 +56,25 @@ def insert_invoice_to_db(notas, invoices_type):
             issue_date = nota.get("emissao") or nota.get("dataEmissao") or None
             status = nota.get("statusNota") or nota.get("status") or "Desconhecido"
 
-            # Ignora notas sem identificador único
+            # ⚠️ IMPORTANTE: sempre precisa de um identificador
             if not external_id and not invoice_number:
                 errors.append({"error": "Nota sem identificador único", "nota": nota})
                 print(f"[WARN] Nota sem external_id/invoice_number — ignorada.")
                 continue
 
-            # Evita duplicação (checa por external_id OU invoice_number)
+            # 🧠 NOVA LÓGICA DE DUPLICAÇÃO:
+            # agora a verificação considera também o "type" (nfe/nfse)
             existing = (
                 supabase.table("invoices")
                 .select("id")
-                .or_(f"external_id.eq.{external_id},invoice_number.eq.{invoice_number}")
+                .eq("external_id", external_id)
+                .eq("type", invoices_type)  # garante que só pula se já tiver do mesmo tipo
                 .execute()
             )
 
             if existing.data:
                 skipped.append(external_id or invoice_number)
-                print(f"[INFO] Nota já existente (external_id={external_id}) — pulada.")
+                print(f"[INFO] Nota já existente ({invoices_type}, external_id={external_id}) — pulada.")
                 continue
 
             # Monta o registro
@@ -98,10 +92,10 @@ def insert_invoice_to_db(notas, invoices_type):
             result = supabase.table("invoices").insert(record).execute()
             if result.data:
                 inserted.append(external_id or invoice_number)
-                print(f"[OK] Nota inserida com sucesso (external_id={external_id}).")
+                print(f"[OK] Nota inserida com sucesso ({invoices_type}, external_id={external_id}).")
             else:
                 errors.append({"error": "Falha ao inserir", "external_id": external_id})
-                print(f"[ERRO] Falha ao inserir nota (external_id={external_id}).")
+                print(f"[ERRO] Falha ao inserir nota ({invoices_type}, external_id={external_id}).")
 
         except Exception as e:
             print(f"[EXCEPTION] Erro ao processar nota: {e}")
@@ -117,7 +111,7 @@ def insert_invoice_to_db(notas, invoices_type):
         "type": invoices_type
     }
 
-    print(f"[SUMMARY] Inseridas: {len(inserted)}, Puladas: {len(skipped)}, Erros: {len(errors)}")
+    print(f"[SUMMARY] ({invoices_type}) Inseridas: {len(inserted)}, Puladas: {len(skipped)}, Erros: {len(errors)}")
 
     return summary
 
@@ -164,7 +158,6 @@ def fetch_notazz_invoices():
     except Exception:
         return {"error": "Erro ao decodificar JSON da resposta Notazz"}
 
-    # Normaliza formato
     nfe_list = normalize_notazz_response(nfe_data)
     nfse_list = normalize_notazz_response(nfse_data)
 
