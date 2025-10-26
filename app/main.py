@@ -1,7 +1,6 @@
 from fastapi import FastAPI
 from supabase import create_client
 from dotenv import load_dotenv
-from app.routers import comparison
 from app.routers import hotmart
 from app.routers import notazz
 import os
@@ -9,7 +8,6 @@ import os
 load_dotenv()
 
 app = FastAPI(title="Automação de Notas Fiscais API")
-app.include_router(comparison.router)
 app.include_router(hotmart.router)
 app.include_router(notazz.router)
 
