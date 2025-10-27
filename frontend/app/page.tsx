@@ -3,7 +3,9 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import LogoSmile from '../app/images/logo_sm_simb (1).svg';
 import { FaReceipt, FaBoxOpen, FaMoneyBillWave, FaExclamationTriangle, FaCheckCircle, FaTimesCircle, FaClock, FaBan, FaTimes, FaExternalLinkAlt } from 'react-icons/fa';
+import Image from 'next/image';
 
 // ...existing code...
 type NotaStatus = 'Pendente' | 'Autorizada' | 'Rejeitada' | 'Cancelada';
@@ -232,8 +234,8 @@ export default function Home() {
     <main className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-700 text-white">
       <header className="container mx-auto p-6 flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <div className="rounded-md bg-white/6 p-3">
-            <FaReceipt className="text-2xl text-white/90" />
+          <div className="">
+            <Image src={LogoSmile} alt="Logo" className="h-10" />
           </div>
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Sistema de Controle e Automação de Notas Fiscais</h1>
@@ -242,8 +244,7 @@ export default function Home() {
         </div>
 
         <nav className="flex items-center gap-3">
-          <Link href="/dashboard" className="bg-white/10 hover:bg-white/20 px-4 py-2 rounded-md backdrop-blur-sm border border-white/10">Dashboard</Link>
-          <Link href="/docs" className="text-sm text-white/80 hover:underline">Docs</Link>
+          <Link href="" className="bg-white/10 hover:bg-white/20 px-4 py-2 rounded-md backdrop-blur-sm border border-white/10">Dashboard</Link>
         </nav>
       </header>
 
@@ -296,11 +297,42 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="bg-white/5 rounded-xl shadow-md border border-white/6 overflow-auto">
-          <div className="px-6 py-4 border-b border-white/8">
-            <h2 className="text-lg font-semibold">Lista de Clientes / Notas</h2>
-            <p className="text-sm text-white/70">Clique em um cliente para ver detalhes</p>
-          </div>
+<div className="bg-white/5 rounded-xl shadow-md border border-white/6 overflow-auto">
+  <div className="px-6 py-4 border-b border-white/8">
+    <div className="flex items-center justify-between">
+      <div>
+        <h2 className="text-lg font-semibold">Lista de Clientes / Notas</h2>
+        <p className="text-sm text-white/70">Clique em um cliente para ver detalhes</p>
+      </div>
+      
+      <div className="flex items-center gap-3">
+        <button 
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-indigo-600/80 hover:bg-indigo-600 transition-colors duration-200 text-sm font-medium cursor-pointer"
+          onClick={() => {
+            // Adicione aqui a lógica para reenviar notas
+            console.log('Reenviar notas');
+          }}
+        >
+          <FaReceipt className="text-lg" />
+          Reenviar Notas
+        </button>
+        
+        <button 
+          className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-md bg-emerald-600/80 hover:bg-emerald-600 transition-colors duration-200 text-sm font-medium"
+          onClick={() => {
+            // Adicione aqui a lógica para atualizar dados
+            console.log('Atualizar dados');
+          }}
+        >
+          <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24">
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+          </svg>
+          Atualizar Dados
+        </button>
+      </div>
+    </div>
+  </div>
 
           <table className="min-w-full divide-y divide-white/6">
             <thead className="bg-white/3">
