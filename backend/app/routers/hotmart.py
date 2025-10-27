@@ -126,10 +126,11 @@ def fetch_hotmart_sales():
 
     response = requests.get(HOTMART_API_URL, headers=headers, params=params)
 
-    if response.status_code == 401:
+    if response.status_code in (401, 403):  # Token expirado ou inválido
         HOTMART_TOKEN = get_hotmart_token()
         headers["Authorization"] = f"Bearer {HOTMART_TOKEN}"
         response = requests.get(HOTMART_API_URL, headers=headers, params=params)
+
 
     if response.status_code != 200:
         return {

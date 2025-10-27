@@ -48,7 +48,7 @@ def insert_invoice_to_db(notas, invoices_type):
 
     for nota in notas:
         try:
-            external_id = nota.get("external_id") or nota.get("venda") or nota.get("id")
+            external_id = nota.get("external_id") or nota.get("venda")
             invoice_number = nota.get("numero") or nota.get("codigoVerificacao") or nota.get("chave")
             customer_name = nota.get("clienteNome") or nota.get("RazaoSocial") or "Desconhecido"
             customer_email = nota.get("clienteEmail") or None
