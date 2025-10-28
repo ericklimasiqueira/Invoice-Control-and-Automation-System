@@ -56,19 +56,16 @@ def insert_invoice_to_db(notas, invoices_type):
             issue_date = nota.get("emissao") or nota.get("dataEmissao") or None
             status = nota.get("statusNota") or nota.get("status") or "Desconhecido"
 
-            # ⚠️ IMPORTANTE: sempre precisa de um identificador
             if not external_id and not invoice_number:
                 errors.append({"error": "Nota sem identificador único", "nota": nota})
                 print(f"[WARN] Nota sem external_id/invoice_number — ignorada.")
                 continue
 
-            # 🧠 NOVA LÓGICA DE DUPLICAÇÃO:
-            # agora a verificação considera também o "type" (nfe/nfse)
             existing = (
                 supabase.table("invoices")
                 .select("id")
                 .eq("external_id", external_id)
-                .eq("type", invoices_type)  # garante que só pula se já tiver do mesmo tipo
+                .eq("type", invoices_type)
                 .execute()
             )
 
@@ -77,7 +74,6 @@ def insert_invoice_to_db(notas, invoices_type):
                 print(f"[INFO] Nota já existente ({invoices_type}, external_id={external_id}) — pulada.")
                 continue
 
-            # Monta o registro
             record = {
                 "external_id": external_id,
                 "invoice_number": invoice_number,
@@ -116,6 +112,43 @@ def insert_invoice_to_db(notas, invoices_type):
     return summary
 
 
+def fetch_all_pages(api_url, headers, body):
+    """Percorre todas as páginas da API da Notazz até acabar os dados."""
+    all_data = []
+    page = 1
+
+    while True:
+        body["FILTER"]["PAGE"] = page
+        print(f"[INFO] Buscando página {page} de {body['METHOD']}...")
+
+        response = requests.post(api_url, json=body, headers=headers)
+        if response.status_code != 200:
+            print(f"[ERRO] Falha na requisição da página {page}: {response.status_code}")
+            break
+
+        try:
+            data = response.json()
+        except Exception:
+            print(f"[ERRO] Falha ao decodificar JSON da página {page}")
+            break
+
+        page_data = normalize_notazz_response(data)
+        if not page_data:
+            print(f"[INFO] Nenhum dado encontrado na página {page}. Encerrando paginação.")
+            break
+
+        all_data.extend(page_data)
+
+        # Se vier menos de 100 registros, sabemos que é a última página
+        if len(page_data) < 100:
+            break
+
+        page += 1
+
+    print(f"[INFO] Total de notas coletadas: {len(all_data)}")
+    return all_data
+
+
 @router.get("/fetch-invoices")
 def fetch_notazz_invoices():
     headers = {
@@ -149,17 +182,9 @@ def fetch_notazz_invoices():
         }
     }
 
-    nf_response = requests.post(NOTAZZ_API_URL_PRODUTO, json=body_nfe, headers=headers)
-    nfse_response = requests.post(NOTAZZ_API_URL_SERVICO, json=body_nfse, headers=headers)
-
-    try:
-        nfe_data = nf_response.json()
-        nfse_data = nfse_response.json()
-    except Exception:
-        return {"error": "Erro ao decodificar JSON da resposta Notazz"}
-
-    nfe_list = normalize_notazz_response(nfe_data)
-    nfse_list = normalize_notazz_response(nfse_data)
+    # 🔄 Agora percorre TODAS as páginas automaticamente
+    nfe_list = fetch_all_pages(NOTAZZ_API_URL_PRODUTO, headers, body_nfe)
+    nfse_list = fetch_all_pages(NOTAZZ_API_URL_SERVICO, headers, body_nfse)
 
     result_nfe = insert_invoice_to_db(nfe_list, "nfe")
     result_nfse = insert_invoice_to_db(nfse_list, "nfse")
@@ -171,12 +196,10 @@ def fetch_notazz_invoices():
             "ate": format_datatime(until_dt)
         },
         "nfe": {
-            "status_code": nf_response.status_code,
             "total_retorno": len(nfe_list),
             "resumo": result_nfe
         },
         "nfse": {
-            "status_code": nfse_response.status_code,
             "total_retorno": len(nfse_list),
             "resumo": result_nfse
         }
