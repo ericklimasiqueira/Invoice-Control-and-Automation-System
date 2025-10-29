@@ -7,7 +7,6 @@ import LogoSmile from '../app/images/logo_sm_simb (1).svg';
 import { FaReceipt, FaBoxOpen, FaMoneyBillWave, FaExclamationTriangle, FaCheckCircle, FaTimesCircle, FaClock, FaBan, FaTimes, FaExternalLinkAlt } from 'react-icons/fa';
 import Image from 'next/image';
 
-
 // ...existing code...
 type NotaStatus = 'Pendente' | 'Autorizada' | 'Rejeitada' | 'Cancelada';
 
