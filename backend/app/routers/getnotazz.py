@@ -69,7 +69,7 @@ def get_invoices():
         return {
             "status": "success",
             "total": len(invoices),
-            "data": invoices[:10],  # mostra só 10 para não sobrecarregar o retorno
+            "data": invoices,  # mostra só 10 para não sobrecarregar o retorno
         }
     except Exception as e:
         print(f"Erro ao buscar invoices: {e}")

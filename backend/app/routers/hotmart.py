@@ -63,6 +63,8 @@ def insert_sales_to_db(vendas, plataforma="hotmart"):
     inserted = []
     skipped = []
 
+    print(f"📥 insert_sales_to_db: recebidas {len(vendas)} vendas")
+
     for sale in vendas:
         purchase = sale.get("purchase", {})
         buyer = sale.get("buyer", {})
@@ -106,7 +108,9 @@ def insert_sales_to_db(vendas, plataforma="hotmart"):
 @router.post("/fetch-sales")
 def fetch_hotmart_sales():
     """Busca vendas da Hotmart e salva no Supabase."""
+
     global HOTMART_TOKEN
+    print(f"🕐 fetch_hotmart_sales() iniciado às {datetime.utcnow().isoformat()} - HOTMART_API_URL={HOTMART_API_URL} HOTMART_TOKEN_PRESENT={bool(HOTMART_TOKEN)}")
 
     if not HOTMART_TOKEN:
         HOTMART_TOKEN = get_hotmart_token()
