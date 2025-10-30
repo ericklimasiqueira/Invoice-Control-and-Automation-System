@@ -215,6 +215,9 @@ function ClientDetailModal({ client, onClose }: { client: Cliente | null; onClos
 
 
 export default function Home() {
+  
+
+  
   const [selectedClient, setSelectedClient] = useState<Cliente | null>(null);
 
   const totalFaturado = clientesMock.reduce((s, c) => s + c.valorCompra, 0);

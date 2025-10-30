@@ -3,6 +3,8 @@ from supabase import create_client
 from dotenv import load_dotenv
 from app.routers import hotmart
 from app.routers import notazz
+from app.routers import getnotazz
+from app.routers import getsales
 import os
 
 load_dotenv()
@@ -10,6 +12,8 @@ load_dotenv()
 app = FastAPI(title="Automação de Notas Fiscais API")
 app.include_router(hotmart.router)
 app.include_router(notazz.router)
+app.include_router(getnotazz.router)
+app.include_router(getsales.router)
 
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY")

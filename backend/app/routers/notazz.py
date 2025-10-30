@@ -149,8 +149,9 @@ def fetch_all_pages(api_url, headers, body):
     return all_data
 
 
-@router.get("/fetch-invoices")
+@router.post("/fetch-invoices")
 def fetch_notazz_invoices():
+    """Busca notas fiscais (NFe e NFSe) na Notazz e salva no Supabase."""
     headers = {
         "accept": "*/*",
         "API_KEY": NOTAZZ_KEY,

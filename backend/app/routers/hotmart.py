@@ -103,8 +103,9 @@ def insert_sales_to_db(vendas, plataforma="hotmart"):
 
 
 # Endpoint principal para buscar e salvar vendas
-@router.get("/fetch-sales")
+@router.post("/fetch-sales")
 def fetch_hotmart_sales():
+    """Busca vendas da Hotmart e salva no Supabase."""
     global HOTMART_TOKEN
 
     if not HOTMART_TOKEN:
