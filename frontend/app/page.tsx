@@ -1,11 +1,13 @@
 // ...existing code...
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import LogoSmile from '../app/images/logo_sm_simb (1).svg';
 import { FaReceipt, FaBoxOpen, FaMoneyBillWave, FaExclamationTriangle, FaCheckCircle, FaTimesCircle, FaClock, FaBan, FaTimes, FaExternalLinkAlt } from 'react-icons/fa';
 import Image from 'next/image';
+import DashboardCards from '@/app/components/DashboardCards';
+
 
 // ...existing code...
 type NotaStatus = 'Pendente' | 'Autorizada' | 'Rejeitada' | 'Cancelada';
@@ -239,6 +241,7 @@ export default function Home() {
         <div className="flex items-center gap-4">
           <div className="">
             <Image src={LogoSmile} alt="Logo" className="h-10" />
+
           </div>
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Sistema de Controle e Automação de Notas Fiscais</h1>
@@ -252,54 +255,9 @@ export default function Home() {
       </header>
 
       <section className="container mx-auto p-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-          <div className="bg-white/5 p-5 rounded-xl shadow-md border border-white/6 flex items-center gap-4">
-            <div className="p-3 rounded-lg bg-emerald-600/20">
-              <FaBoxOpen className="text-2xl text-emerald-300" />
-            </div>
-            <div>
-              <div className="text-sm text-white/80">Notas de Produto</div>
-              <div className="text-2xl font-semibold">{totalNotasProdutoCount}</div>
-              <div className="text-xs text-white/70">Total R$ {totalNotasProdutoValue.toLocaleString('pt-BR')}</div>
-            </div>
-          </div>
+        <DashboardCards />
 
-          <div className="bg-white/5 p-5 rounded-xl shadow-md border border-white/6 flex items-center gap-4">
-            <div className="p-3 rounded-lg bg-blue-600/20">
-              <FaReceipt className="text-2xl text-blue-300" />
-            </div>
-            <div>
-              <div className="text-sm text-white/80">Notas de Serviço</div>
-              <div className="text-2xl font-semibold">{totalNotasServicoCount}</div>
-              <div className="text-xs text-white/70">Total R$ {totalNotasServicoValue.toLocaleString('pt-BR')}</div>
-            </div>
-          </div>
-
-          <div className="bg-white/5 p-5 rounded-xl shadow-md border border-white/6 flex items-center gap-4">
-            <div className="p-3 rounded-lg bg-indigo-600/20">
-              <FaMoneyBillWave className="text-2xl text-indigo-300" />
-            </div>
-            <div>
-              <div className="text-sm text-white/80">Total Faturado</div>
-              <div className="text-2xl font-semibold">R$ {totalFaturado.toLocaleString('pt-BR')}</div>
-              <div className="text-xs text-white/70">Clientes: {clientesMock.length}</div>
-            </div>
-          </div>
-
-          <div className="bg-white/5 p-5 rounded-xl shadow-md border border-white/6 flex items-center gap-4">
-            <div className="p-3 rounded-lg bg-red-600/20">
-              <FaExclamationTriangle className="text-2xl text-red-300" />
-            </div>
-            <div>
-              <div className="text-sm text-white/80">Divergentes</div>
-              <div className="text-2xl font-semibold">{divergentesCount}</div>
-              <div className={`text-xs ${differenceTotal > 0 ? 'text-red-300' : 'text-green-300'}`}>
-                Diferença total R$ {Math.abs(differenceTotal).toLocaleString('pt-BR')}
-              </div>
-            </div>
-          </div>
-        </div>
-
+        
 <div className="bg-white/5 rounded-xl shadow-md border border-white/6 overflow-auto">
   <div className="px-6 py-4 border-b border-white/8">
     <div className="flex items-center justify-between">
